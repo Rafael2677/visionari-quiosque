@@ -79,7 +79,7 @@ function rodape() {
       <p>VISIONARI BR LTDA · CNPJ 62.092.504/0001-36</p>
       <p class="aviso-demo">Protótipo de navegação: estoque, sacola e reservas são de demonstração.</p>
       ${QUIOSQUE_ATIVO ? `<p class="exp-troca">Experiência: <a href="index.html?experiencia=classica" ${experiencia() === 'classica' ? 'aria-current="true"' : ''}>Clássica</a> · <a href="quiosque.html?experiencia=quiosque" ${experiencia() === 'quiosque' ? 'aria-current="true"' : ''}>Quiosque</a></p>` : ''}
-      <p class="patron">Protótipo por Patron</p>
+      <p class="patron">Protótipo por Rafael Paterlini</p>
     </div>`;
   document.body.append(f);
 }
