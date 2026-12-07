@@ -51,7 +51,7 @@ export function abrir({ expositores, aoPegar, anima = true }) {
   if (document.querySelector('.kq-andar')) return;
   const el = document.createElement('div'); el.className = 'kq-andar'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Loja em primeira pessoa');
   el.innerHTML = `<canvas tabindex="0" aria-label="Loja em três dimensões. Arraste para olhar em volta, use as setas ou W A S D para andar e toque numa armação para pegá-la. A mesma seleção está nas prateleiras da página, sem 3D."></canvas>
-    <div class="kq-an-topo"><button type="button" class="kq-an-sair">← Sair da loja</button><p>Ambiente imaginado · não é a planta do quiosque</p></div>
+    <div class="kq-an-topo"><button type="button" class="kq-an-sair">← Sair da loja</button><p>Ambiente imaginado · não é a planta do quiosque<br>Óculos Ozi: modelo 3D ilustrativo</p></div>
     <p class="kq-an-dica">Arraste para olhar · alavanca ou setas para andar · toque numa armação</p>
     <div class="kq-an-alavanca" aria-hidden="true"><i></i></div>
     <div class="kq-an-ir"><span>Ir até</span>${expositores.map((ex, i) => `<button type="button" data-ir="${i}">${ex.nome}</button>`).join('')}</div>`;
@@ -79,7 +79,7 @@ export function abrir({ expositores, aoPegar, anima = true }) {
   cena.add(ilha);
 
   /* ---------- estantes a partir do planograma ---------- */
-  const pegaveis = [], PASSO = 0.36;
+  const pegaveis = [], comVolume = [], PASSO = 0.36;
   const lugares = [{ x: 0, z: -L + 0.06, r: 0 }, { x: -L + 0.06, z: 0, r: Math.PI / 2 }, { x: L - 0.06, z: 0, r: -Math.PI / 2 }, { x: 0, z: L - 0.06, r: Math.PI }];
   const ordem = expositores.map((ex, i) => ({ ex, i }));
   const paradas = [];
@@ -100,10 +100,40 @@ export function abrir({ expositores, aoPegar, anima = true }) {
         const f = malha(new T.PlaneGeometry(0.31, 0.155), B({ map: texFoto(it, sujar) }), x, y - 0.012, 0.1); f.userData.id = it.id;
         const e = malha(new T.PlaneGeometry(0.3, 0.075), B({ map: texEtiqueta(it) }), x, y - 0.152, 0.213); e.userData.id = it.id; e.userData.foto = f;
         f.userData.foto = f; g.add(f, e); pegaveis.push(f, e);
+        if (it.modelo) comVolume.push({ it, g, f, e, x, y });
       });
     });
     const s = Math.sin(lg.r), c = Math.cos(lg.r); paradas[i] = { x: lg.x + s * 2.05, z: lg.z + c * 2.05, yaw: lg.r };
   });
+
+  /* ---------- óculos com volume (linha da casa) ----------
+     O modelo é o mesmo da página da peça: ilustrativo, feito em código a partir do desenho e da cor.
+     Entra aos poucos, depois que a sala já está na tela; até lá fica a foto. */
+  let m3d = null, vivo = true;
+  if (comVolume.length) import('./oculos3d.js').then((m) => {
+    if (!vivo) return; m3d = m; cena.environment = m.ambiente(renderer); m.luzes(cena); sujar();
+    const alvo = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), gAlvo = new T.PlaneGeometry(0.33, 0.2), caixa = new T.Box3(), tam = new T.Vector3();
+    descartar.push(alvo, gAlvo);
+    const fila = [...comVolume];
+    const proximo = () => {
+      if (!vivo) return; const lote = fila.splice(0, 3); if (!lote.length) return;
+      for (const { it, g, f, e, x, y } of lote) {
+        const o = m.criarOculos(it.modelo);
+        // na prateleira o óculos fica com as hastes fechadas; as pecinhas de metal saem (não se veem daqui e pesam)
+        const fora = []; o.traverse((c) => { if (c.isMesh && c.material.metalness === 1) fora.push(c); if (c.isMesh && c.material.blending === T.CustomBlending && !c.material.userData.loja) { c.material.userData.loja = true; c.material.envMapIntensity *= 0.3; } if (c.name === 'haste') c.rotation.y = c.position.x > 0 ? 1.5 : -1.43; });
+        fora.forEach((c) => c.parent.remove(c));
+        caixa.setFromObject(o); caixa.getSize(tam); const k = 0.275 / tam.x; o.scale.setScalar(k); o.rotation.x = -0.1;
+        o.position.set(0, 0, 0); o.updateMatrixWorld(true); caixa.setFromObject(o);
+        o.position.set(x - (caixa.min.x + caixa.max.x) / 2, (y - 0.09) - caixa.min.y, 0.135 - (caixa.min.z + caixa.max.z) / 2);
+        o.userData.base = k; o.userData.id = it.id;
+        const a = new T.Mesh(gAlvo, alvo); a.position.set(x, y, 0.2); a.userData.id = it.id; a.userData.foto = o; e.userData.foto = o;
+        g.remove(f); const i = pegaveis.indexOf(f); if (i >= 0) pegaveis.splice(i, 1); g.add(o, a); pegaveis.push(a); volumes.push(o);
+      }
+      sujar(); setTimeout(proximo, 30);
+    };
+    proximo();
+  }).catch(() => { /* sem o módulo 3D ficam as fotos */ });
+  const volumes = [];
 
   /* ---------- andar e olhar ---------- */
   const eu = { x: 0, z: 3.3, yaw: 0, pitch: -0.04 }, teclas = new Set(), alav = { x: 0, y: 0 }; let voo = null;
@@ -116,7 +146,7 @@ export function abrir({ expositores, aoPegar, anima = true }) {
   const medir = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 76 : 60; cam.updateProjectionMatrix(); sujar(); };
   const raio = new T.Raycaster(); raio.far = 7; const pt = new T.Vector2(); let sobre = null;
   const mirar = (e) => { const r = canvas.getBoundingClientRect(); pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); raio.setFromCamera(pt, cam); return raio.intersectObjects(pegaveis, false)[0]?.object || null; };
-  const destacar = (o) => { const f = o?.userData.foto || null; if (f === sobre) return; if (sobre) sobre.scale.setScalar(1); sobre = f; if (f) f.scale.setScalar(1.12); canvas.style.cursor = f ? 'pointer' : 'grab'; sujar(); };
+  const destacar = (o) => { const f = o?.userData.foto || null; if (f === sobre) return; if (sobre) sobre.scale.setScalar(sobre.userData.base || 1); sobre = f; if (f) f.scale.setScalar((f.userData.base || 1) * 1.12); canvas.style.cursor = f ? 'pointer' : 'grab'; sujar(); };
   let toque = null;
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); canvas.focus({ preventScroll: true }); toque = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), id: e.pointerId }; voo = null; el.classList.add('usou'); });
   canvas.addEventListener('pointermove', (e) => {
@@ -157,7 +187,7 @@ export function abrir({ expositores, aoPegar, anima = true }) {
   const obs = new ResizeObserver(medir); obs.observe(el); medir(); quadro = requestAnimationFrame(passo);
   canvas.focus({ preventScroll: true });
   function sair() {
-    aberto = false; cancelAnimationFrame(quadro); obs.disconnect(); removeEventListener('keydown', tecla, true); removeEventListener('keyup', tecla, true);
+    aberto = false; vivo = false; cancelAnimationFrame(quadro); if (m3d) volumes.forEach((o) => m3d.descartar(o)); cena.environment?.dispose?.(); obs.disconnect(); removeEventListener('keydown', tecla, true); removeEventListener('keyup', tecla, true);
     descartar.forEach((d) => d.dispose?.()); madeira.dispose(); parede.dispose(); nicho.dispose(); renderer.dispose(); renderer.forceContextLoss?.();
     el.remove(); document.documentElement.classList.remove('andando');
     if (location.hash === '#andar') history.replaceState(null, '', location.pathname + location.search);

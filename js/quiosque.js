@@ -215,7 +215,7 @@ async function andar() {
   try {
     const m = await import('./andar.js'); await document.fonts?.ready;
     m.abrir({ anima: ANIMA, aoPegar: (id) => pegar(id, null),
-      expositores: PLANOGRAMA.expositores.map((ex) => ({ id: ex.id, nome: ex.nome, prateleiras: ex.prateleiras.map((pr) => ({ titulo: pr.titulo, itens: resolver(pr).map(({ p, v }) => ({ id: p.id, nome: nomeCurto(p), preco: brl(precoFinal(p)), foto: fotoDe(p, v), v })) })).filter((x) => x.itens.length) })).filter((x) => x.prateleiras.length) });
+      expositores: PLANOGRAMA.expositores.map((ex) => ({ id: ex.id, nome: ex.nome, prateleiras: ex.prateleiras.map((pr) => ({ titulo: pr.titulo, itens: resolver(pr).map(({ p, v }) => ({ id: p.id, nome: nomeCurto(p), preco: brl(precoFinal(p)), foto: fotoDe(p, v), v, modelo: p.marca === 'propria' && p.formato && ANIMA ? { formato: p.formato, cor: p.cor, lente: p.tipo } : null })) })).filter((x) => x.itens.length) })).filter((x) => x.prateleiras.length) });
   } catch (e) { $('.kq-andar')?.remove(); document.documentElement.classList.remove('andando'); aviso('Este aparelho não abriu a loja em 3D. As prateleiras continuam logo abaixo.'); }
   entrando = false; bs.forEach((b) => b.removeAttribute('aria-busy'));
 }
