@@ -33,18 +33,35 @@ function texEtiqueta(it) {
   x.font = '600 26px Inter, sans-serif'; let n = it.nome; while (x.measureText(n).width > 360 && n.length > 6) n = n.slice(0, -2); if (n !== it.nome) n = n.trimEnd() + '…';
   x.fillText(n, 12, 32); x.font = '500 24px Inter, sans-serif'; x.fillStyle = '#5c4a38'; x.fillText(it.preco, 12, 68); return tex(c);
 }
-// a foto real, recortada no óculos, pousada sobre o creme do nicho (o branco do fundo some)
+// a foto real, recortada: o fundo de estúdio (branco ou cinza) sai e fica só o óculos na prateleira
 function texFoto(it, pronto) {
-  const [c, x] = tela(512, 256); x.fillStyle = CREME; x.fillRect(0, 0, 512, 256); const t = tex(c);
+  const [c, x] = tela(512, 256); const t = tex(c);
   const im = new Image(); im.decoding = 'async';
   im.onload = () => {
-    const W = im.naturalWidth, H = im.naturalHeight; x.globalCompositeOperation = 'multiply';
+    const W = im.naturalWidth, H = im.naturalHeight; x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 256); // foto que já vem sem fundo ganha o mesmo branco das outras antes do recorte
     if (it.v === 'kit') { const alto = H / W > 0.8, sw = W / 2.35, sh = sw / 2; x.drawImage(im, (alto ? 0.515 : 0.5) * W - sw / 2, (alto ? 0.79 : 0.822) * H - sh / 2, sw, sh, 0, 0, 512, 256); }
     else if (it.v === 'frente') { const sh = W / 2; x.drawImage(im, 0, (H - sh) / 2, W, sh, 0, 0, 512, 256); }
-    else { const e = Math.min(512 / W, 256 / H), w = W * e, h = H * e; x.drawImage(im, (512 - w) / 2, (256 - h) / 2, w, h); }
+    else { x.fillStyle = '#fff'; x.fillRect(0, 0, 512, 256); const e = Math.min(512 / W, 256 / H), w = W * e, h = H * e; x.drawImage(im, (512 - w) / 2, (256 - h) / 2, w, h); }
+    try {
+      const d = x.getImageData(0, 0, 512, 256), p = d.data, f = [0, 0, 0];
+      // cor do fundo: mediana das bordas de cima e de baixo (o óculos nunca encosta nelas)
+      const am = [[], [], []]; for (let n = 0; n < 32; n++) for (const lin of [1, 254]) { const i = (lin * 512 + 8 + n * 16) * 4; am[0].push(p[i]); am[1].push(p[i + 1]); am[2].push(p[i + 2]); }
+      for (let k = 0; k < 3; k++) { am[k].sort((u, v) => u - v); f[k] = am[k][32]; }
+      for (let i = 0; i < p.length; i += 4) {
+        const dist = Math.max(Math.abs(p[i] - f[0]), Math.abs(p[i + 1] - f[1]), Math.abs(p[i + 2] - f[2]));
+        let a = (dist - 12) / 34; a = a <= 0 ? 0 : a >= 1 ? 1 : a * a * (3 - 2 * a);
+        if (a > 0 && a < 1) for (let k = 0; k < 3; k++) p[i + k] = Math.max(0, Math.min(255, (p[i + k] - f[k] * (1 - a)) / a)); // tira o halo do fundo na borda
+        p[i + 3] = Math.round(a * 255);
+      }
+      x.putImageData(d, 0, 0);
+    } catch { /* sem leitura de pixels: fica a foto com o fundo */ }
     t.needsUpdate = true; pronto();
   };
   im.src = it.foto; return t;
+}
+function texSombra() {
+  const [c, x] = tela(128, 32); const g = x.createRadialGradient(64, 16, 0, 64, 16, 64); g.addColorStop(0, 'rgba(60,40,20,.5)'); g.addColorStop(0.6, 'rgba(60,40,20,.14)'); g.addColorStop(1, 'rgba(60,40,20,0)');
+  x.setTransform(1, 0, 0, 0.25, 0, 12); x.fillStyle = g; x.beginPath(); x.arc(64, 16, 64, 0, 7); x.fill(); return tex(c);
 }
 
 export function abrir({ expositores, aoPegar, anima = true }) {
@@ -80,6 +97,7 @@ export function abrir({ expositores, aoPegar, anima = true }) {
 
   /* ---------- estantes a partir do planograma ---------- */
   const pegaveis = [], comVolume = [], PASSO = 0.36;
+  const gSombra = new T.PlaneGeometry(0.3, 0.11), mSombra = B({ map: texSombra(), transparent: true, depthWrite: false }); descartar.push(gSombra, mSombra, mSombra.map);
   const lugares = [{ x: 0, z: -L + 0.06, r: 0 }, { x: -L + 0.06, z: 0, r: Math.PI / 2 }, { x: L - 0.06, z: 0, r: -Math.PI / 2 }, { x: 0, z: L - 0.06, r: Math.PI }];
   const ordem = expositores.map((ex, i) => ({ ex, i }));
   const paradas = [];
@@ -97,7 +115,8 @@ export function abrir({ expositores, aoPegar, anima = true }) {
       g.add(malha(new T.PlaneGeometry(0.9, 0.06), B({ map: texTexto(pr.titulo.toUpperCase(), { w: 480, h: 32, fonte: '600 22px Inter, sans-serif', cor: '#5c4a38' }), transparent: true }), -larg / 2 + 0.5, y + 0.185, 0.052));
       itens.forEach((it, n) => {
         const x = (n - (itens.length - 1) / 2) * PASSO;
-        const f = malha(new T.PlaneGeometry(0.31, 0.155), B({ map: texFoto(it, sujar) }), x, y - 0.012, 0.1); f.userData.id = it.id;
+        const f = malha(new T.PlaneGeometry(0.31, 0.155), B({ map: texFoto(it, sujar), transparent: true, alphaTest: 0.03 }), x, y - 0.014, 0.13); f.rotation.x = -0.08; f.userData.id = it.id;
+        const sb = new T.Mesh(gSombra, mSombra); sb.rotation.x = -Math.PI / 2; sb.position.set(x, y - 0.0885, 0.14); sb.renderOrder = -1; g.add(sb);
         const e = malha(new T.PlaneGeometry(0.3, 0.075), B({ map: texEtiqueta(it) }), x, y - 0.152, 0.213); e.userData.id = it.id; e.userData.foto = f;
         f.userData.foto = f; g.add(f, e); pegaveis.push(f, e);
         if (it.modelo) comVolume.push({ it, g, f, e, x, y });
