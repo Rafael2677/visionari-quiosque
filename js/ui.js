@@ -1,6 +1,6 @@
 // Peças comuns a todas as páginas: topo, rodapé, sacola de demonstração,
 // transição em túnel entre os dois mundos, revelações por recorte e cartões.
-import { MARCA, LOJAS, brl, whats } from './config.js';
+import { MARCA, LOJAS, brl, whats, QUIOSQUE_ATIVO, EXPERIENCIA_PADRAO, CH_EXPERIENCIA } from './config.js';
 import { selo, de, achar as porId, nomeMarca, precoHtml, precoFinal, banners, aoMudar } from './estoque.js';
 
 export const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,6 +20,11 @@ export function aplicarMarca(raiz = document) {
 }
 document.title = document.title.replace(/\{marca\}/g, MARCA.nome);
 
+// ---------- experiência escolhida (clássica ou quiosque) ----------
+export function experiencia() {
+  try { const q = new URLSearchParams(location.search).get('experiencia'); if (q === 'quiosque' || q === 'classica') localStorage.setItem(CH_EXPERIENCIA, q); return localStorage.getItem(CH_EXPERIENCIA) || EXPERIENCIA_PADRAO; } catch { return EXPERIENCIA_PADRAO; }
+}
+
 // ---------- topo ----------
 const ICONE = {
   busca: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
@@ -36,6 +41,7 @@ function topo() {
     <nav class="topo-nav" aria-label="Principal">
       ${link('colecao.html', 'Coleção', 'colecao')}
       ${link('ozi.html', `<span class="logo-ozi">${nomeMin}</span><i>novo</i>`, 'ozi', MUNDO === 'ozi' ? '' : 'data-tunel="ozi"')}
+      ${QUIOSQUE_ATIVO ? link('quiosque.html', 'Quiosque<i>beta</i>', 'quiosque') : ''}
       ${link('index.html#lojas', 'Onde estamos', 'lojas')}
       ${link('guia.html', 'Qual é o meu grau?', 'guia')}
     </nav>
@@ -72,6 +78,7 @@ function rodape() {
     <div class="rodape-base">
       <p>VISIONARI BR LTDA · CNPJ 62.092.504/0001-36</p>
       <p class="aviso-demo">Protótipo de navegação: estoque, sacola e reservas são de demonstração.</p>
+      ${QUIOSQUE_ATIVO ? `<p class="exp-troca">Experiência: <a href="index.html?experiencia=classica" ${experiencia() === 'classica' ? 'aria-current="true"' : ''}>Clássica</a> · <a href="quiosque.html?experiencia=quiosque" ${experiencia() === 'quiosque' ? 'aria-current="true"' : ''}>Quiosque</a></p>` : ''}
       <p class="patron">Protótipo por Patron</p>
     </div>`;
   document.body.append(f);

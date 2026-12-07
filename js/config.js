@@ -38,6 +38,13 @@ export const CANAIS = [
   { id: 'ig', curto: 'Acervo', frase: 'no acervo' }, // chave antiga mantida; peças fora do quiosque, levadas sob pedido (CONFIRMAR)
   { id: 'on', curto: 'On-line', frase: 'on-line' },
 ];
+// CHAVE DA EXPERIÊNCIA (experimento do quiosque digital).
+// QUIOSQUE_ATIVO: false esconde o quiosque de toda a navegação; a página clássica não muda.
+// EXPERIENCIA_PADRAO: o que a pessoa vê ao chegar pela home. 'classica' mantém tudo como estava.
+// Cada visitante pode trocar pelo rodapé ou por ?experiencia=quiosque | ?experiencia=classica.
+export const QUIOSQUE_ATIVO = true;
+export const EXPERIENCIA_PADRAO = 'classica';
+export const CH_EXPERIENCIA = 'visionari-experiencia';
 export const POUCAS = 2; // até quantas unidades vira "últimas unidades"
 
 export const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2 });

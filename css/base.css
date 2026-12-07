@@ -166,6 +166,9 @@ body[data-mundo=ozi] .topo{color:var(--marrom);background:rgba(244,233,221,.9)}
 /* o que está fora da tela não entra no primeiro desenho */
 .ideias,.lojas,.manifesto,.rodape,.formatos,.revenda,.faixa-grau,.relacionados,.no-kit{content-visibility:auto;contain-intrinsic-size:auto 700px}
 
+/* chave da experiência */
+.exp-troca a{color:inherit}.exp-troca a[aria-current]{color:#fff;font-weight:600;text-decoration:none}
+.exp-atalho{margin:0;font-size:14.5px}.exp-atalho a{font-weight:600}
 /* descoberta */
 .topo-acoes b[hidden]{display:none}
 .fav{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.86);color:#0d0d0c;cursor:pointer;backdrop-filter:blur(6px);transition:transform .25s var(--ease),background .2s}

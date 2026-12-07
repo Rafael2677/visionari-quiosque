@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiosque digital — Visionari</title>
+<meta name="description" content="O quiosque da Visionari no Shopping Cidade Jardim, aberto no navegador: percorra as prateleiras, pegue uma armação para ver de perto e compare na mesa.">
+<meta name="theme-color" content="#14110e">
+<meta property="og:title" content="Visionari — quiosque digital (protótipo experimental)">
+<meta property="og:description" content="Percorra as prateleiras, pegue uma armação e compare na mesa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/marca/icone.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="img/marca/loja-visionari.webp" imagesrcset="img/marca/loja-visionari-720.webp 720w, img/marca/loja-visionari.webp 1280w" imagesizes="(max-width:760px) 90vw, 100vw" fetchpriority="high">
+<link rel="preload" href="fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/config.js">
+<link rel="modulepreload" href="js/estoque.js">
+<link rel="modulepreload" href="js/dados.js">
+<link rel="modulepreload" href="js/planograma.js">
+<link rel="modulepreload" href="js/quiosque.js">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/quiosque.css">
+</head>
+<body data-mundo="visionari" data-pagina="quiosque">
+<main class="kq">
+
+<!-- 01 · A chegada: a fotografia real do quiosque já é a primeira imagem -->
+<section class="kq-chegada" aria-labelledby="kq-titulo">
+  <div class="kq-foto"><img src="img/marca/loja-visionari.webp" srcset="img/marca/loja-visionari-720.webp 720w, img/marca/loja-visionari.webp 1280w" sizes="(max-width:760px) 90vw, 100vw" alt="Quiosque da Visionari no Shopping Cidade Jardim: balcão de madeira ripada com as armações expostas sob luz âmbar" width="1280" height="960" fetchpriority="high" decoding="async"></div>
+  <div class="kq-chegada-texto">
+    <p class="olho">Quiosque Visionari · Shopping Cidade Jardim</p>
+    <h1 class="d" id="kq-titulo">Entre.<br>O quiosque está aberto.</h1>
+    <p class="lead">Percorra as prateleiras, pegue uma armação para ver de perto e ponha as preferidas na mesa para comparar.</p>
+    <div class="acoes">
+      <a class="btn claro" href="#expositores">Ver as prateleiras</a>
+      <a class="btn" href="colecao.html">Prefiro o catálogo</a>
+    </div>
+  </div>
+  <p class="kq-foto-nota">Fotografia real do quiosque</p>
+</section>
+
+<!-- Barra do quiosque: modo de navegação, expositores e a mesa -->
+<nav class="kq-barra" aria-label="Navegação do quiosque">
+  <div class="kq-modo" role="group" aria-label="Modo de navegação">
+    <a href="quiosque.html" aria-current="page">Quiosque</a>
+    <a href="colecao.html">Catálogo</a>
+  </div>
+  <div class="kq-atalhos" id="kq-atalhos"></div>
+  <button type="button" class="kq-mesa-btn" id="kq-mesa-btn" aria-haspopup="dialog"><span>Mesa</span><b id="kq-mesa-n">0</b></button>
+</nav>
+
+<!-- 02 · Os expositores: cada prateleira é uma coleção -->
+<section class="kq-expositores" id="expositores" aria-label="Expositores">
+  <p class="kq-dica" id="kq-dica">Deslize cada prateleira para os lados. Toque numa armação para pegá-la.</p>
+  <div id="kq-lista"><p class="kq-carregando">Arrumando as prateleiras…</p></div>
+  <noscript><p class="kq-carregando">O quiosque precisa de JavaScript. <a href="colecao.html">Abrir o catálogo</a>.</p></noscript>
+</section>
+
+<!-- 03 · O balcão: atendimento, mesa e espelho -->
+<section class="kq-balcao" aria-labelledby="kq-balcao-t">
+  <div class="kq-balcao-topo">
+    <p class="olho">No balcão</p>
+    <h2 class="d2" id="kq-balcao-t">Precisa de ajuda para escolher?</h2>
+    <p class="lead">Numa loja, você chama alguém da equipe. Aqui também: a conversa abre no WhatsApp da Visionari, com as peças que você separou.</p>
+    <div class="acoes">
+      <button type="button" class="btn claro" data-concierge>Chamar a equipe</button>
+      <a class="btn" href="index.html#lojas">Como chegar ao quiosque</a>
+    </div>
+  </div>
+  <div class="kq-cartoes">
+    <article>
+      <b>A mesa</b>
+      <h3>Compare lado a lado</h3>
+      <p>Ponha de duas a quatro armações na mesa, como faria no balcão, e veja preço, desenho, cor e onde cada uma está hoje.</p>
+      <button type="button" class="btn" id="kq-abrir-mesa">Abrir a mesa</button>
+    </article>
+    <article>
+      <b>O espelho</b>
+      <h3>Encontre sua armação</h3>
+      <p>Três perguntas sobre uso, desenho e cor. O quiosque mostra o que combina e onde está.</p>
+      <button type="button" class="btn" data-quiz>Começar</button>
+      <small>Provador por câmera: evolução futura, depende de modelos 3D das peças reais.</small>
+    </article>
+  </div>
+  <p class="kq-aviso">Protótipo experimental. As prateleiras são um desenho inspirado no quiosque real, não uma réplica. Quantidades e sacola são de demonstração.</p>
+</section>
+
+</main>
+<script type="module" src="js/ui.js"></script>
+<script type="module" src="js/quiosque.js"></script>
+</body>
+</html>
