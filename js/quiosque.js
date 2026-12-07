@@ -166,7 +166,7 @@ function fecharPickup(voltar = true) {
   aberta = null;
 }
 addEventListener('popstate', () => { const id = location.hash.startsWith('#peca=') ? location.hash.slice(6) : null; if (id && id !== aberta) pegar(id, null, false); else if (!id) fecharPickup(false); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('.kq-mesa')) fecharMesa(); else if ($('.kq-pickup') && !$('.folha')) fecharPickup(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('.kq-andar') && !$('.kq-pickup') && !$('.kq-mesa')) return; if ($('.kq-mesa')) fecharMesa(); else if ($('.kq-pickup') && !$('.folha')) fecharPickup(); } });
 
 /* ---------- FRAME TABLE: a mesa ---------- */
 const CH_MESA = 'visionari-demo-mesa';
@@ -208,9 +208,23 @@ function abrirMesa() {
 function fecharMesa() { const el = $('.kq-mesa'); if (!el) return; el.remove(); if (!$('.kq-pickup')) document.documentElement.classList.remove('travado'); $('#kq-mesa-btn').focus({ preventScroll: true }); }
 $('#kq-mesa-btn').addEventListener('click', abrirMesa); $('#kq-abrir-mesa').addEventListener('click', abrirMesa);
 
+/* ---------- LOJA EM PRIMEIRA PESSOA (baixa o 3D só quando a pessoa entra) ---------- */
+let entrando = false;
+async function andar() {
+  if (entrando || $('.kq-andar')) return; entrando = true; const bs = $$('[data-andar]'); bs.forEach((b) => b.setAttribute('aria-busy', 'true'));
+  try {
+    const m = await import('./andar.js'); await document.fonts?.ready;
+    m.abrir({ anima: ANIMA, aoPegar: (id) => pegar(id, null),
+      expositores: PLANOGRAMA.expositores.map((ex) => ({ id: ex.id, nome: ex.nome, prateleiras: ex.prateleiras.map((pr) => ({ titulo: pr.titulo, itens: resolver(pr).map(({ p, v }) => ({ id: p.id, nome: nomeCurto(p), preco: brl(precoFinal(p)), foto: fotoDe(p, v), v })) })).filter((x) => x.itens.length) })).filter((x) => x.prateleiras.length) });
+  } catch (e) { $('.kq-andar')?.remove(); document.documentElement.classList.remove('andando'); aviso('Este aparelho não abriu a loja em 3D. As prateleiras continuam logo abaixo.'); }
+  entrando = false; bs.forEach((b) => b.removeAttribute('aria-busy'));
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-andar]')) andar(); });
+
 /* ---------- partida ---------- */
 desenhar(); aoMudar(desenhar);
 addEventListener('storage', (e) => { if (e.key === CH_MESA) marcarMesa(); });
 if (location.hash.startsWith('#peca=')) pegar(location.hash.slice(6), null, false);
+if (location.hash === '#andar') andar();
 // profundidade leve na chegada (só no nível essencial): a foto anda mais devagar que a página
 if (ANIMA) { const img = $('.kq-foto img'); let pedido = 0; addEventListener('scroll', () => { if (pedido) return; pedido = requestAnimationFrame(() => { pedido = 0; if (scrollY < innerHeight) img.style.transform = `translateY(${scrollY * 0.18}px) scale(${1.04 + scrollY / innerHeight * 0.05})`; }); }, { passive: true }); }

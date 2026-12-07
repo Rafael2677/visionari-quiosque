@@ -163,3 +163,21 @@ body[data-pagina=quiosque]{--pedra:#14110e;--madeira:#6f4d30;--madeira2:#573a22;
 [data-grafico=universal] .kq *,[data-grafico=universal] .kq-pickup *,[data-grafico=universal] .kq-mesa *{transition:none!important;animation:none!important}
 [data-grafico=universal] .kq-foto img{transform:none}
 @media (prefers-reduced-motion:reduce){.kq *,.kq-pickup *,.kq-mesa *{transition:none!important}.kq-foto img{transform:none}}
+
+/* ---------- LOJA EM PRIMEIRA PESSOA ---------- */
+html.andando{overflow:hidden}
+.andando .curadoria{display:none}
+.kq-andar{position:fixed;inset:0;z-index:65;background:#14110e;color:#f3efe6;touch-action:none;user-select:none;-webkit-user-select:none}
+.kq-andar canvas{display:block;width:100%;height:100%;cursor:grab;outline:0;touch-action:none}
+.kq-andar canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--ambar)}
+.kq-an-topo{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+.kq-an-topo p{margin:0 0 0 auto;padding:6px 10px;border-radius:99px;background:rgba(20,17,14,.6);font:500 11px/1.2 var(--texto);text-align:right}
+.kq-an-sair,.kq-an-ir button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(20,17,14,.72);color:#f3efe6;font:600 13.5px/1 var(--texto);cursor:pointer}
+.kq-an-dica{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:max-content;max-width:86vw;margin:0;padding:10px 16px;border-radius:14px;background:rgba(20,17,14,.72);font:500 13.5px/1.35 var(--texto);text-align:center;pointer-events:none;transition:opacity .5s}
+.kq-andar.usou .kq-an-dica{opacity:0}
+.kq-an-alavanca{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:rgba(20,17,14,.45);border:1px solid rgba(255,255,255,.3);touch-action:none}
+.kq-an-alavanca i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(243,239,230,.9)}
+@media (hover:hover) and (pointer:fine){.kq-an-alavanca{display:none}}
+.kq-an-ir{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+.kq-an-ir span{font:600 11px/1 var(--texto);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+[data-andar][aria-busy=true]{opacity:.6;pointer-events:none}
